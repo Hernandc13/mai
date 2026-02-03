@@ -1,0 +1,279 @@
+{{!
+    Template: local_mai/estructura
+
+    Pestañas:
+    - Vista general de la plataforma
+    - Vista por programa académico
+    - Vista por cuatrimestre
+}}
+
+<div class="local-mai-estructura-container">
+
+    <div class="local-mai-estructura-header">
+        <div class="local-mai-estructura-title">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Participación por programa académico y cuatrimestre</span>
+        </div>
+        <p class="local-mai-estructura-subtitle">
+            Explora la información desde tres perspectivas: vista general, por programa académico y por cuatrimestre.
+        </p>
+    </div>
+
+    <!-- NAV TABS -->
+    <ul class="nav nav-tabs local-mai-estructura-tabs" id="mai-estructura-tabs" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active"
+               id="mai-tab-general"
+               href="#mai-panel-general"
+               role="tab"
+               aria-controls="mai-panel-general"
+               aria-selected="true">
+                <i class="fa-solid fa-gauge-high"></i>
+                <span>Vista general</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link"
+               id="mai-tab-programa"
+               href="#mai-panel-programa"
+               role="tab"
+               aria-controls="mai-panel-programa"
+               aria-selected="false">
+                <i class="fa-solid fa-diagram-project"></i>
+                <span>Por programa académico</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link"
+               id="mai-tab-cuatrimestre"
+               href="#mai-panel-cuatrimestre"
+               role="tab"
+               aria-controls="mai-panel-cuatrimestre"
+               aria-selected="false">
+                <i class="fa-solid fa-calendar-days"></i>
+                <span>Por cuatrimestre</span>
+            </a>
+        </li>
+    </ul>
+
+    <!-- TAB CONTENT -->
+    <div class="tab-content local-mai-estructura-tabcontent mt-3">
+
+        <!-- TAB 1: Vista general de la plataforma -->
+        <div class="tab-pane fade show active"
+             id="mai-panel-general"
+             role="tabpanel"
+             aria-labelledby="mai-tab-general">
+
+            {{> local_mai/estructura_general}}
+
+        </div>
+
+        <!-- TAB 2: Vista por programa académico -->
+        <div class="tab-pane fade"
+             id="mai-panel-programa"
+             role="tabpanel"
+             aria-labelledby="mai-tab-programa">
+
+            {{> local_mai/estructura_programa}}
+
+        </div>
+
+        <!-- TAB 3: Vista por cuatrimestre -->
+        <div class="tab-pane fade"
+             id="mai-panel-cuatrimestre"
+             role="tabpanel"
+             aria-labelledby="mai-tab-cuatrimestre">
+
+            {{> local_mai/estructura_cuatrimestre}}
+
+        </div>
+
+    </div>
+</div>
+
+<style>
+    :root {
+        --mai-color-maroon: #8C253E;
+        --mai-color-orange: #FF7000;
+        --mai-color-bg-soft: #F9FAFB;
+    }
+
+    .local-mai-estructura-container {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 20px 24px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+    }
+
+    .local-mai-estructura-header {
+        margin-bottom: 18px;
+    }
+
+    .local-mai-estructura-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin: 0 0 0.35rem 0;
+        color: #111827;
+    }
+
+    .local-mai-estructura-title i {
+        font-size: 1.3rem;
+        padding: 8px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 0% 0%, var(--mai-color-orange), var(--mai-color-maroon));
+        color: #ffffff;
+        box-shadow: 0 6px 16px rgba(140, 37, 62, 0.35);
+    }
+
+    .local-mai-estructura-subtitle {
+        margin: 0;
+        color: #6b7280;
+        font-size: 0.9rem;
+    }
+
+    /* --------------------------- TABS --------------------------- */
+
+    .local-mai-estructura-tabs {
+        border-bottom: none;
+        display: flex;
+        gap: 0.5rem;
+        background: var(--mai-color-bg-soft);
+        padding: 0.4rem;
+        border-radius: 999px;
+        position: relative;
+    }
+
+    .local-mai-estructura-tabs .nav-item {
+        margin-bottom: 0;
+    }
+
+    .local-mai-estructura-tabs .nav-link {
+        border: none;
+        border-radius: 999px;
+        padding: 0.45rem 0.9rem;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: #4b5563;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        background: transparent;
+        position: relative;
+        transition: all 0.18s ease-in-out;
+        white-space: nowrap;
+    }
+
+    .local-mai-estructura-tabs .nav-link i {
+        font-size: 0.95rem;
+        color: var(--mai-color-maroon);
+        transition: transform 0.18s ease, color 0.18s ease;
+    }
+
+    .local-mai-estructura-tabs .nav-link span {
+        display: inline-block;
+    }
+
+    .local-mai-estructura-tabs .nav-link:hover {
+        background: rgba(255, 255, 255, 0.85);
+        color: #111827;
+    }
+
+    .local-mai-estructura-tabs .nav-link:hover i {
+        transform: translateY(-1px);
+    }
+
+    .local-mai-estructura-tabs .nav-link.active {
+        background: linear-gradient(120deg, var(--mai-color-maroon), var(--mai-color-orange));
+        color: #ffffff;
+        box-shadow: 0 8px 18px rgba(140, 37, 62, 0.45);
+        transform: translateY(-1px);
+    }
+
+    .local-mai-estructura-tabs .nav-link.active i {
+        color: #ffffff;
+    }
+
+    .local-mai-estructura-tabs .nav-link.active::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: -6px;
+        transform: translateX(-50%);
+        width: 18px;
+        height: 3px;
+        border-radius: 999px;
+        background: rgba(140, 37, 62, 0.85);
+    }
+
+    /* Quita borde/hover por defecto de Bootstrap */
+    .local-mai-estructura-tabs .nav-link:focus,
+    .local-mai-estructura-tabs .nav-link:active {
+        outline: none;
+        box-shadow: none;
+    }
+
+    /* ---------------------- TAB CONTENT ---------------------- */
+
+    .local-mai-estructura-tabcontent {
+        margin-top: 1.1rem !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .local-mai-estructura-container {
+            padding: 16px 14px;
+        }
+
+        .local-mai-estructura-title span {
+            font-size: 1.05rem;
+        }
+
+        .local-mai-estructura-tabs {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding: 0.3rem;
+        }
+
+        .local-mai-estructura-tabs .nav-link {
+            font-size: 0.80rem;
+            padding: 0.4rem 0.7rem;
+        }
+
+        .local-mai-estructura-tabs .nav-link span {
+            display: none; /* solo íconos en móviles estrechos */
+        }
+    }
+</style>
+
+{{#js}}
+require(['jquery'], function($) {
+
+    var $tabs = $('#mai-estructura-tabs a');
+
+    $tabs.on('click', function(e) {
+        e.preventDefault();
+
+        var $link  = $(this);
+        var target = $link.attr('href'); // #mai-panel-general, #mai-panel-programa, etc.
+
+        // Activar pestaña en el nav
+        $tabs.removeClass('active')
+             .attr('aria-selected', 'false');
+        $link.addClass('active')
+             .attr('aria-selected', 'true');
+
+        // Mostrar el panel correspondiente
+        $('.local-mai-estructura-tabcontent .tab-pane')
+            .removeClass('show active');
+
+        $(target).addClass('show active');
+    });
+
+});
+{{/js}}

@@ -1,0 +1,392 @@
+/* ─────────────────────────────────────────────
+   Vista por programa académico
+   ───────────────────────────────────────────── */
+
+.mai-program-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Encabezado */
+.mai-program-header {
+    margin-bottom: 4px;
+}
+
+.mai-program-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0 0 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.mai-program-subtitle {
+    font-size: 0.9rem;
+    color: #666;
+    margin: 0;
+}
+
+/* Card de filtros */
+.mai-program-filters-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+}
+
+.mai-program-filters-header {
+    margin-bottom: 10px;
+}
+
+.mai-program-filters-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.mai-program-filters-help {
+    display: block;
+    font-size: 0.8rem;
+    color: #777;
+}
+
+.mai-program-filters-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (max-width: 992px) {
+    .mai-program-filters-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .mai-program-filters-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.mai-program-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.mai-program-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #555;
+}
+
+.mai-program-select {
+    font-size: 0.9rem;
+}
+
+.mai-program-filters-status {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: #555;
+}
+
+.mai-program-filters-status-text {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #f5f5f5;
+}
+
+/* KPI card */
+.mai-program-kpi-card {
+    position: relative;
+    border-radius: 14px;
+    padding: 16px 18px;
+    color: #fff;
+    overflow: hidden;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+    background: linear-gradient(135deg, #8C253E, #FF7000);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.mai-program-kpi-header {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    opacity: 0.95;
+}
+
+.mai-program-kpi-label {
+    font-weight: 600;
+}
+
+.mai-program-kpi-value {
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.mai-program-kpi-footer {
+    font-size: 0.8rem;
+    opacity: 0.95;
+}
+
+.mai-program-kpi-tag {
+    background: rgba(255,255,255,0.18);
+    border-radius: 999px;
+    padding: 3px 10px;
+}
+
+/* Tabla */
+.mai-program-table-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 14px 16px 16px 16px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+}
+
+.mai-program-table-header {
+    margin-bottom: 8px;
+}
+
+.mai-program-table-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 2px 0;
+}
+
+.mai-program-table-subtitle {
+    font-size: 0.8rem;
+    color: #777;
+    margin: 0;
+}
+
+.mai-program-table-empty {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: #666;
+}
+
+/* DataTables ajustes ligeros */
+.mai-program-table.dataTable thead th {
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.mai-program-table.dataTable tbody td {
+    font-size: 0.8rem;
+}
+
+/* Gráfica */
+.mai-program-chart-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 14px 16px 18px 16px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+}
+
+.mai-program-chart-header {
+    margin-bottom: 8px;
+}
+
+.mai-program-chart-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 2px 0;
+}
+
+.mai-program-chart-subtitle {
+    font-size: 0.8rem;
+    color: #777;
+    margin: 0;
+}
+
+/* Tooltip custom de la gráfica */
+.mai-program-tooltip {
+    padding: 6px 8px;
+    font-size: 0.8rem;
+}
+
+.mai-program-tooltip-title {
+    margin-bottom: 4px;
+}
+
+.mai-program-tooltip-body div {
+    margin: 0;
+}
+/* Buscador tipo DataTable */
+.mai-program-table-search {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.mai-program-table-search .mai-program-label {
+    margin: 0;
+}
+
+/* Tabla simple */
+.mai-program-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.mai-program-table thead th {
+    font-size: 0.8rem;
+    white-space: nowrap;
+    border-bottom: 1px solid #dee2e6;
+    padding: 6px 8px;
+    background: #f9f9f9;
+}
+
+.mai-program-table tbody td {
+    font-size: 0.8rem;
+    padding: 6px 8px;
+    border-bottom: 1px solid #f1f1f1;
+}
+/* KPI card */
+.mai-program-kpi-card {
+    position: relative;
+    border-radius: 14px;
+    padding: 10px 16px;              /* ↓ menos padding */
+    color: #fff;
+    overflow: hidden;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+    background: linear-gradient(135deg, #8C253E, #FF7000);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-width: 380px;                /* ✅ más angosta */
+    margin: 4px auto 8px auto;       /* centrada y pegada al resto */
+}
+
+.mai-program-kpi-header {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    opacity: 0.95;
+}
+
+.mai-program-kpi-label {
+    font-weight: 600;
+}
+
+.mai-program-kpi-value {
+    font-size: 1.7rem;               /* ↓ número más pequeño */
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.mai-program-kpi-footer {
+    font-size: 0.75rem;
+    opacity: 0.95;
+}
+
+.mai-program-kpi-tag {
+    background: rgba(255,255,255,0.18);
+    border-radius: 999px;
+    padding: 3px 10px;
+}
+/* Contenedor scroll de la tabla */
+.mai-program-table-scroll {
+    max-height: 360px;          /* ✅ cuando hay muchos cursos, aparece scroll */
+    overflow-y: auto;
+    margin-top: 4px;
+}
+
+/* Tabla simple */
+.mai-program-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.mai-program-table thead th {
+    font-size: 0.8rem;
+    white-space: nowrap;
+    border-bottom: 1px solid #dee2e6;
+    padding: 6px 8px;
+    background: #f9f9f9;
+}
+
+.mai-program-table tbody td {
+    font-size: 0.8rem;
+    padding: 6px 8px;
+    border-bottom: 1px solid #f1f1f1;
+}
+/* Encabezados por tipo de dato */
+.mai-program-table thead th.mai-th-inscritos {
+    background: #f7e7ec;       /* tono suave maroon */
+    color: #8C253E;
+    border-bottom: 2px solid #8C253E;
+}
+
+.mai-program-table thead th.mai-th-activos {
+    background: #e6f4ea;       /* verde suave */
+    color: #1e7e34;
+    border-bottom: 2px solid #28a745;
+}
+
+.mai-program-table thead th.mai-th-inactivos {
+    background: #fff8e1;       /* amarillo suave */
+    color: #8a6d00;
+    border-bottom: 2px solid #ffc107;
+}
+
+.mai-program-table thead th.mai-th-never {
+    background: #fdecea;       /* rojo suave */
+    color: #b02a37;
+    border-bottom: 2px solid #dc3545;
+}
+/* Barra de exportación */
+.mai-program-export-bar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.mai-program-export-label {
+    font-size: 0.8rem;
+    color: #666;
+    margin-right: 4px;
+}
+
+.mai-btn-export {
+    border-radius: 999px;
+    font-size: 0.8rem;
+    padding: 3px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Excel (verde) */
+.mai-btn-export-excel {
+    background: #28a745;
+    border-color: #28a745;
+    color: #fff;
+}
+
+/* CSV (neutro) */
+.mai-btn-export-csv {
+    background: #6c757d;
+    border-color: #6c757d;
+    color: #fff;
+}
+
+/* PDF (maroon) */
+.mai-btn-export-pdf {
+    background: #8C253E;
+    border-color: #8C253E;
+    color: #fff;
+}
+
+.mai-btn-export:hover {
+    opacity: 0.9;
+    color: #fff;
+}

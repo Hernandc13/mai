@@ -1,0 +1,329 @@
+/* ───────────────────────────────
+   Vista por cuatrimestre (tab 3)
+   ─────────────────────────────── */
+
+.mai-term-wrapper {
+    margin-top: 1.5rem;
+}
+
+.mai-term-header {
+    margin-bottom: 1rem;
+}
+
+.mai-term-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: 0.15rem;
+}
+
+.mai-term-subtitle {
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+/* Filtros */
+.mai-term-filters-card {
+    margin-top: 1rem;
+    padding: 1.25rem 1.5rem;
+    background: #ffffff;
+    border-radius: 18px;
+    border: 1px solid #f1f1f1;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.mai-term-filters-header {
+    margin-bottom: 0.75rem;
+}
+
+.mai-term-filters-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-right: 0.5rem;
+}
+
+.mai-term-filters-help {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.mai-term-filters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.85rem 1rem;
+    margin-top: 0.5rem;
+}
+
+.mai-term-filters-grid.extra {
+    margin-top: 0.9rem;
+}
+
+.mai-term-filter-group label.mai-term-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    display: block;
+}
+
+.mai-term-select {
+    font-size: 0.85rem;
+}
+
+.mai-term-filters-status {
+    margin-top: 0.75rem;
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+/* Chips de filtros activos */
+.mai-term-filters-chips {
+    margin-top: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.mai-chip {
+    background: #f5f5f7;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    display: inline-flex;
+    align-items: center;
+}
+
+.mai-chip-label {
+    opacity: 0.7;
+}
+
+.mai-chip-value {
+    margin-left: 2px;
+}
+
+.mai-chip-empty {
+    font-size: 0.78rem;
+    color: #777;
+}
+
+/* KPIs */
+.mai-term-kpi-grid {
+    margin-top: 1.4rem;
+    margin-bottom: 1.4rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1rem;
+}
+
+.mai-term-kpi-card {
+    background: linear-gradient(135deg, #8C253E, #FF7000);
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 15px 18px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.mai-term-kpi-header {
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    opacity: 0.9;
+}
+
+.mai-term-kpi-value {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 6px 0 4px;
+}
+
+.mai-term-kpi-footer .mai-term-kpi-tag {
+    font-size: 0.75rem;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    padding: 3px 9px;
+    display: inline-block;
+}
+
+/* Tabla */
+.mai-term-table-card {
+    margin-top: 0.5rem;
+    padding: 1.15rem 1.4rem;
+    background: #ffffff;
+    border-radius: 18px;
+    border: 1px solid #f1f1f1;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.mai-term-table-header {
+    margin-bottom: 0.75rem;
+}
+
+.mai-term-table-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+}
+
+.mai-term-table-subtitle {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.mai-term-export-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.5rem;
+}
+
+.mai-term-export-label {
+    font-size: 0.8rem;
+    color: #555;
+}
+
+/* Si no los tienes ya de la vista por programa, déjalos: */
+.mai-btn-export {
+    border-radius: 999px;
+    border: none;
+    padding: 4px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.mai-btn-export i {
+    margin-right: 3px;
+}
+
+.mai-btn-export-excel {
+    background: #28a745;
+    color: #ffffff;
+}
+
+.mai-btn-export-csv {
+    background: #6c757d;
+    color: #ffffff;
+}
+
+.mai-btn-export-pdf {
+    background: #8C253E;
+    color: #ffffff;
+}
+
+.mai-term-table-search {
+    margin-top: 0.25rem;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.mai-term-table-search .mai-term-label {
+    font-size: 0.8rem;
+}
+
+/* Contenedor con scroll */
+.mai-term-table-scroll {
+    max-height: 320px;
+    overflow-y: auto;
+    border-radius: 12px;
+    border: 1px solid #eeeeee;
+    background: #ffffff;
+}
+
+.mai-term-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.mai-term-table th,
+.mai-term-table td {
+    padding: 0.45rem 0.75rem;
+    border-bottom: 1px solid #f1f1f1;
+    white-space: nowrap;
+}
+
+.mai-term-table thead th {
+    position: sticky;
+    top: 0;
+    background: #fafafa;
+    z-index: 1;
+    font-weight: 600;
+}
+
+/* =========================================================
+ * Encabezados de columnas especiales
+ * =======================================================*/
+
+/* Inscritos – maroon */
+.mai-program-table thead th.mai-th-inscritos,
+.mai-term-table thead th.mai-th-inscritos {
+    background: #fde8ee;          /* fondo suave */
+    color: #8C253E;               /* maroon */
+    border-bottom-color: #8C253E; /* línea inferior */
+}
+
+/* Activos – verde */
+.mai-program-table thead th.mai-th-activos,
+.mai-term-table thead th.mai-th-activos {
+    background: #e6f6ea;
+    color: #218838;
+    border-bottom-color: #218838;
+}
+
+/* Inactivos – amarillo */
+.mai-program-table thead th.mai-th-inactivos,
+.mai-term-table thead th.mai-th-inactivos {
+    background: #fff7e0;
+    color: #c69500;
+    border-bottom-color: #c69500;
+}
+
+/* Nunca ingresaron – rojo */
+.mai-program-table thead th.mai-th-never,
+.mai-term-table thead th.mai-th-never {
+    background: #ffe6e6;
+    color: #c82333;
+    border-bottom-color: #c82333;
+}
+
+.mai-term-table-empty {
+    margin-top: 0.75rem;
+    font-size: 0.8rem;
+    color: #888;
+}
+
+/* Gráfica */
+.mai-term-chart-card {
+    margin-top: 1.25rem;
+    padding: 1.2rem 1.4rem;
+    background: #ffffff;
+    border-radius: 18px;
+    border: 1px solid #f1f1f1;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.mai-term-chart-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+}
+
+.mai-term-chart-subtitle {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+#mai-term-chart {
+    min-height: 360px;
+}
+
+/* Tooltip Apex personalizado (opc) */
+.mai-term-tooltip {
+    padding: 6px 8px;
+    font-size: 0.75rem;
+}
+.mai-term-tooltip-title {
+    margin-bottom: 4px;
+}
+.mai-term-tooltip-body div {
+    line-height: 1.35;
+}

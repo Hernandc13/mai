@@ -1,0 +1,804 @@
+{{!
+    Vista general de la plataforma
+    KPIs + gráfica ApexCharts (datos por AJAX)
+}}
+
+<style>
+/* Icono de ojo blanco en las cards KPI */
+.local-mai-kpi-view-btn i {
+    color: #ffffff;
+    opacity: 0.8;
+}
+.local-mai-kpi-view-btn:hover i {
+    opacity: 1;
+}
+
+/* ===== MODAL CUSTOM (sin Bootstrap JS) ===== */
+
+/* Overlay de fondo */
+#mai-general-detail-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55); /* tipo glass oscuro */
+    display: none;                      /* se muestra con .is-open */
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+/* Cuando está abierto */
+#mai-general-detail-overlay.is-open {
+    display: flex;
+}
+
+/* Contenedor principal del modal */
+#mai-general-detail-modal {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.35);
+    max-width: 1100px;
+    width: 94%;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-size: 14px;
+}
+
+/* Header: título + X */
+.mai-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f9fafb;
+}
+
+.mai-modal-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.mai-modal-close-btn {
+    border: none;
+    background: transparent;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 8px;
+    color: #6b7280;
+}
+.mai-modal-close-btn:hover {
+    color: #111827;
+}
+
+/* Cuerpo del modal */
+.mai-modal-body {
+    padding: 12px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden; /* el scroll está en la tabla, no en todo el body */
+}
+
+/* Footer del modal */
+.mai-modal-footer {
+    padding: 10px 16px;
+    border-top: 1px solid #e5e7eb;
+    text-align: right;
+    background: #f9fafb;
+}
+
+/* Mensajes de loading / error */
+.mai-alert {
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+.mai-alert-info {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+}
+.mai-alert-error {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+.mai-hidden {
+    display: none !important;
+}
+
+/* Barra superior: exportar + buscador bien alineados */
+.mai-detail-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.mai-detail-toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mai-detail-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    justify-content: flex-end;
+}
+
+/* Botón estilo primario (Excel) */
+.mai-btn {
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 6px 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.mai-btn-primary {
+    background: #16a34a;
+    color: #ffffff;
+}
+.mai-btn-primary:hover {
+    background: #15803d;
+}
+
+/* Input de búsqueda */
+#mai-general-detail-search {
+    min-width: 240px;
+    max-width: 320px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid #d1d5db;
+    font-size: 13px;
+}
+#mai-general-detail-search:focus {
+    outline: none;
+    border-color: #8C253E;
+    box-shadow: 0 0 0 1px rgba(140, 37, 62, 0.12);
+}
+
+/* Etiqueta del buscador */
+.mai-detail-search-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4b5563;
+}
+
+/* Tabla con scroll */
+#mai-general-detail-table-wrapper {
+    max-height: 60vh;
+    overflow-y: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+
+/* Estilos de tabla base (sin depender de Bootstrap) */
+#mai-general-detail-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+#mai-general-detail-table thead th {
+    position: sticky;
+    top: 0;
+    background-color: #f9fafb;
+    z-index: 2;
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+    font-weight: 600;
+    color: #374151;
+}
+
+#mai-general-detail-table tbody td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #f3f4f6;
+    color: #374151;
+}
+
+#mai-general-detail-table tbody tr:nth-child(even) {
+    background-color: #f9fafb;
+}
+
+/* Hover en filas */
+#mai-general-detail-table tbody tr:hover {
+    background-color: #eff6ff;
+}
+
+/* Footer botón cerrar */
+.mai-btn-secondary {
+    background: #e5e7eb;
+    color: #111827;
+}
+.mai-btn-secondary:hover {
+    background: #d1d5db;
+}
+</style>
+
+<div class="local-mai-general-wrapper">
+
+    <!-- Filtro de rango de fechas -->
+    <div class="local-mai-general-dates mb-3">
+        <div class="form-inline flex-wrap align-items-end">
+            <div class="form-group mr-2 mb-2">
+                <label for="mai-general-startdate" class="mr-2 mb-1 small font-weight-bold">Fecha inicial</label>
+                <input type="date" id="mai-general-startdate" class="form-control form-control-sm">
+            </div>
+            <div class="form-group mr-2 mb-2">
+                <label for="mai-general-enddate" class="mr-2 mb-1 small font-weight-bold">Fecha final</label>
+                <input type="date" id="mai-general-enddate" class="form-control form-control-sm">
+            </div>
+            <div class="form-group mb-2">
+                <button type="button" id="mai-general-apply-filters" class="btn btn-primary btn-sm mr-2">
+                    <i class="fa fa-filter"></i> Aplicar
+                </button>
+                <button type="button" id="mai-general-clear-filters" class="btn btn-outline-secondary btn-sm">
+                    Limpiar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="local-mai-general-kpis">
+
+        <!-- Total usuarios registrados -->
+        <div class="local-mai-kpi-card local-mai-kpi-card--total">
+            <div class="local-mai-kpi-header">
+                <span class="local-mai-kpi-label">Total de usuarios en plataforma</span>
+            </div>
+            <div class="local-mai-kpi-value" id="mai-total-users">-</div>
+            <div class="local-mai-kpi-footer d-flex justify-content-between align-items-center">
+                <span class="local-mai-kpi-tag">Total</span>
+                <button type="button"
+                        class="btn btn-link btn-sm p-0 local-mai-kpi-view-btn"
+                        data-segment="total"
+                        data-title="Detalle de todos los usuarios"
+                        data-toggle="tooltip"
+                        title="Ver detalle">
+                    <i class="fa fa-eye"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Usuarios activos -->
+        <div class="local-mai-kpi-card local-mai-kpi-card--active">
+            <div class="local-mai-kpi-header">
+                <span class="local-mai-kpi-label">Usuarios activos</span>
+            </div>
+            <div class="local-mai-kpi-value" id="mai-active-users">-</div>
+            <div class="local-mai-kpi-footer d-flex justify-content-between align-items-center">
+                <span class="local-mai-kpi-tag">Han ingresado al menos una vez</span>
+                <button type="button"
+                        class="btn btn-link btn-sm p-0 local-mai-kpi-view-btn"
+                        data-segment="active"
+                        data-title="Detalle de usuarios activos"
+                        data-toggle="tooltip"
+                        title="Ver detalle">
+                    <i class="fa fa-eye"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Usuarios suspendidos -->
+        <div class="local-mai-kpi-card local-mai-kpi-card--suspended">
+            <div class="local-mai-kpi-header">
+                <span class="local-mai-kpi-label">Usuarios suspendidos</span>
+            </div>
+            <div class="local-mai-kpi-value" id="mai-suspended-users">-</div>
+            <div class="local-mai-kpi-footer d-flex justify-content-between align-items-center">
+                <span class="local-mai-kpi-tag">Cuentas deshabilitadas</span>
+                <button type="button"
+                        class="btn btn-link btn-sm p-0 local-mai-kpi-view-btn"
+                        data-segment="suspended"
+                        data-title="Detalle de usuarios suspendidos"
+                        data-toggle="tooltip"
+                        title="Ver detalle">
+                    <i class="fa fa-eye"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Nunca ingresaron -->
+        <div class="local-mai-kpi-card local-mai-kpi-card--never">
+            <div class="local-mai-kpi-header">
+                <span class="local-mai-kpi-label">Nunca ingresaron</span>
+            </div>
+            <div class="local-mai-kpi-value" id="mai-neverlogged-users">-</div>
+            <div class="local-mai-kpi-footer d-flex justify-content-between align-items-center">
+                <span class="local-mai-kpi-tag">Matriculados sin acceso</span>
+                <button type="button"
+                        class="btn btn-link btn-sm p-0 local-mai-kpi-view-btn"
+                        data-segment="never"
+                        data-title="Detalle de usuarios que nunca ingresaron"
+                        data-toggle="tooltip"
+                        title="Ver detalle">
+                    <i class="fa fa-eye"></i>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Contenedor gráfica -->
+    <div class="local-mai-general-chart-card">
+        <div class="local-mai-chart-header">
+            <h3 class="local-mai-chart-title">Distribución de usuarios en la plataforma</h3>
+            <p class="local-mai-chart-subtitle">
+                Comparativo entre usuarios registrados, activos, suspendidos y que nunca han ingresado.
+            </p>
+        </div>
+
+        <div id="mai-general-users-chart" class="local-mai-general-chart"></div>
+
+        <!-- Loading / error -->
+        <div id="mai-general-loading" class="local-mai-general-loading">
+            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            <span>Cargando información...</span>
+        </div>
+
+        <div id="mai-general-error" class="alert alert-danger d-none">
+            Ocurrió un error al cargar los datos de la plataforma.
+        </div>
+    </div>
+
+</div>
+
+<!-- MODAL CUSTOM SIN BOOTSTRAP -->
+<div id="mai-general-detail-overlay" aria-hidden="true">
+    <div id="mai-general-detail-modal" role="dialog" aria-modal="true" aria-labelledby="mai-general-detail-title">
+
+        <div class="mai-modal-header">
+            <h5 class="mai-modal-title" id="mai-general-detail-title">Detalle de usuarios</h5>
+            <button type="button" class="mai-modal-close-btn" data-role="mai-modal-close" aria-label="Cerrar">
+                &times;
+            </button>
+        </div>
+
+        <div class="mai-modal-body">
+
+            <div id="mai-general-detail-loading" class="mai-alert mai-alert-info mai-hidden">
+                Cargando detalle de usuarios...
+            </div>
+            <div id="mai-general-detail-error" class="mai-alert mai-alert-error mai-hidden">
+                Ocurrió un error al obtener el detalle.
+            </div>
+
+            <!-- Toolbar: botón Excel arriba + buscador alineado -->
+            <div class="mai-detail-toolbar">
+                <div class="mai-detail-toolbar-left">
+                      <button type="button" id="mai-general-detail-export" class="mai-btn mai-btn-primary">
+                        <i class="fa fa-file-excel"></i>
+                        <span>Exportar a Excel</span>
+                    </button>
+                </div>
+                <div class="mai-detail-toolbar-right">
+                    <span class="mai-detail-search-label">Buscar en resultados:</span>
+                    <input type="text"
+                           id="mai-general-detail-search"
+                           placeholder="Filtrar por nombre, correo o último acceso">
+                </div>
+            </div>
+
+            <!-- Tabla con scroll -->
+            <div id="mai-general-detail-table-wrapper">
+                <table id="mai-general-detail-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre completo</th>
+                            <th>Correo</th>
+                            <th>Último acceso</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <div class="mai-modal-footer">
+            <button type="button" class="mai-btn mai-btn-secondary" data-role="mai-modal-close">
+                Cerrar
+            </button>
+        </div>
+
+    </div>
+</div>
+
+{{#js}}
+require(['jquery'], function($) {
+
+    var ajaxUrl = '{{{ajaxurl}}}';
+    var sesskey = '{{sesskey}}';
+
+    var chart = null;
+    var chartElement = document.getElementById('mai-general-users-chart');
+
+    var currentSegment = null;
+    var currentDetailData = [];
+
+    // Para el título y el Excel
+    var currentDetailTitle = '';
+    var currentRangeLabel  = '';
+
+    function getDateFilters() {
+        return {
+            startdate: $('#mai-general-startdate').val() || '',
+            enddate:   $('#mai-general-enddate').val()   || ''
+        };
+    }
+
+    function formatDateLocal(ymd) {
+        if (!ymd) { return ''; }
+        var parts = ymd.split('-'); // yyyy-mm-dd
+        if (parts.length !== 3) { return ymd; }
+        return parts[2] + '/' + parts[1] + '/' + parts[0]; // dd/mm/yyyy
+    }
+
+    function getRangeLabel(dates) {
+        var sd = dates.startdate;
+        var ed = dates.enddate;
+
+        if (!sd && !ed) {
+            return '';
+        }
+        if (sd && ed) {
+            return 'Del ' + formatDateLocal(sd) + ' al ' + formatDateLocal(ed);
+        }
+        if (sd) {
+            return 'Desde ' + formatDateLocal(sd);
+        }
+        // solo enddate
+        return 'Hasta ' + formatDateLocal(ed);
+    }
+
+    // Tooltips de Bootstrap (en los iconos de KPI).
+    if ($.fn.tooltip) {
+        $('[data-toggle="tooltip"]').tooltip();
+    }
+
+    function renderChart(totals) {
+
+        if (!chartElement || typeof ApexCharts === 'undefined') {
+            return;
+        }
+
+        var seriesData = [
+            parseInt(totals.totalusers, 10)       || 0,
+            parseInt(totals.activeusers, 10)      || 0,
+            parseInt(totals.suspendedusers, 10)   || 0,
+            parseInt(totals.neverloggedusers, 10) || 0
+        ];
+
+        var options = {
+            chart: {
+                type: 'bar',
+                height: 320,
+                toolbar: {
+                    show: false
+                }
+            },
+            series: [{
+                name: 'Usuarios',
+                data: seriesData
+            }],
+            xaxis: {
+                categories: [
+                    'Registrados',
+                    'Activos',
+                    'Suspendidos',
+                    'Nunca ingresaron'
+                ],
+                labels: {
+                    style: {
+                        fontSize: '12px'
+                    }
+                }
+            },
+            plotOptions: {
+                bar: {
+                    columnWidth: '45%',
+                    distributed: true,
+                    borderRadius: 6
+                }
+            },
+            colors: ['#8C253E', '#FF7000', '#8C253E', '#FF7000'],
+            dataLabels: {
+                enabled: true,
+                style: {
+                    fontSize: '12px'
+                },
+                formatter: function(val) {
+                    var n = Number(val) || 0;
+                    return n.toLocaleString();
+                }
+            },
+            tooltip: {
+                y: {
+                    formatter: function(val) {
+                        var n = Number(val) || 0;
+                        return n.toLocaleString() + ' usuarios';
+                    }
+                }
+            },
+            legend: {
+                show: false
+            },
+            grid: {
+                strokeDashArray: 4
+            }
+        };
+
+        chart = new ApexCharts(chartElement, options);
+        chart.render();
+    }
+
+    function updateChart(totals) {
+        if (!chart) {
+            renderChart(totals);
+            return;
+        }
+
+        chart.updateSeries([{
+            data: [
+                parseInt(totals.totalusers, 10)       || 0,
+                parseInt(totals.activeusers, 10)      || 0,
+                parseInt(totals.suspendedusers, 10)   || 0,
+                parseInt(totals.neverloggedusers, 10) || 0
+            ]
+        }]);
+    }
+
+    function updateKpis(totals) {
+        $('#mai-total-users').text(Number(totals.totalusers || 0).toLocaleString());
+        $('#mai-active-users').text(Number(totals.activeusers || 0).toLocaleString());
+        $('#mai-suspended-users').text(Number(totals.suspendedusers || 0).toLocaleString());
+        $('#mai-neverlogged-users').text(Number(totals.neverloggedusers || 0).toLocaleString());
+    }
+
+    function loadData() {
+
+        var dates = getDateFilters();
+
+        $('#mai-general-loading').removeClass('d-none');
+        $('#mai-general-error').addClass('d-none');
+
+        $.ajax({
+            method: 'GET',
+            url: ajaxUrl,
+            dataType: 'json',
+            data: {
+                mode: 'general',
+                startdate: dates.startdate,
+                enddate:   dates.enddate,
+                sesskey:   sesskey
+            }
+        })
+        .done(function(response) {
+            $('#mai-general-loading').addClass('d-none');
+
+            if (!response || !response.success || !response.data) {
+                $('#mai-general-error').removeClass('d-none');
+                return;
+            }
+
+            var totals = response.data;
+            updateKpis(totals);
+            updateChart(totals);
+        })
+        .fail(function() {
+            $('#mai-general-loading').addClass('d-none');
+            $('#mai-general-error').removeClass('d-none');
+        });
+    }
+
+    // ----- MODAL CUSTOM (abrir/cerrar) -----
+
+    function openDetailModal() {
+        $('#mai-general-detail-overlay').addClass('is-open').attr('aria-hidden', 'false');
+    }
+
+    function closeDetailModal() {
+        $('#mai-general-detail-overlay').removeClass('is-open').attr('aria-hidden', 'true');
+    }
+
+    // Cerrar al hacer clic en los elementos con data-role="mai-modal-close"
+    $(document).on('click', '[data-role="mai-modal-close"]', function() {
+        closeDetailModal();
+    });
+
+    // Cerrar al hacer clic en el fondo oscuro (overlay)
+    $('#mai-general-detail-overlay').on('click', function(e) {
+        if (e.target === this) {
+            closeDetailModal();
+        }
+    });
+
+    // ----- Tabla normal en el modal -----
+
+    function renderDetailRows(rows) {
+        var $tbody = $('#mai-general-detail-table tbody');
+        $tbody.empty();
+
+        rows.forEach(function(r) {
+            var $tr = $('<tr>');
+            $tr.append($('<td>').text(r.fullname || ''));
+            $tr.append($('<td>').text(r.email || ''));
+            $tr.append($('<td>').text(r.lastaccess || ''));
+            $tbody.append($tr);
+        });
+    }
+
+    function applyDetailSearch() {
+        var term = ($('#mai-general-detail-search').val() || '').toLowerCase();
+
+        $('#mai-general-detail-table tbody tr').each(function() {
+            var text = $(this).text().toLowerCase();
+            $(this).toggle(text.indexOf(term) !== -1);
+        });
+    }
+
+    function loadDetail(segment, title) {
+        currentSegment = segment;
+        currentDetailData = [];
+
+        var dates = getDateFilters();
+        var rangeLabel = getRangeLabel(dates);
+
+        currentDetailTitle = title || 'Detalle de usuarios';
+        currentRangeLabel  = rangeLabel;
+
+        var fullTitle = currentDetailTitle;
+        if (rangeLabel) {
+            fullTitle += ' – ' + rangeLabel;
+        }
+        $('#mai-general-detail-title').text(fullTitle);
+
+        $('#mai-general-detail-loading').removeClass('mai-hidden');
+        $('#mai-general-detail-error').addClass('mai-hidden');
+
+        // Limpiamos buscador y tabla
+        $('#mai-general-detail-search').val('');
+        $('#mai-general-detail-table tbody').empty();
+
+        // Mostramos modal custom
+        openDetailModal();
+
+        $.ajax({
+            method: 'GET',
+            url: ajaxUrl,
+            dataType: 'json',
+            data: {
+                mode:     'general_detail',
+                segment:  segment,
+                startdate: dates.startdate,
+                enddate:   dates.enddate,
+                sesskey:  sesskey
+            }
+        })
+        .done(function(response) {
+            $('#mai-general-detail-loading').addClass('mai-hidden');
+
+            if (!response || !response.success || !response.data) {
+                $('#mai-general-detail-error').removeClass('mai-hidden');
+                return;
+            }
+
+            currentDetailData = response.data || [];
+            renderDetailRows(currentDetailData);
+            applyDetailSearch(); // Aplica filtro actual (si hubiera texto).
+        })
+        .fail(function() {
+            $('#mai-general-detail-loading').addClass('mai-hidden');
+            $('#mai-general-detail-error').removeClass('mai-hidden');
+        });
+    }
+
+    // Buscador nativo: filtra filas en vivo.
+    $('#mai-general-detail-search').on('input', function() {
+        applyDetailSearch();
+    });
+
+    // Exportar detalle a Excel REAL (.xlsx)
+    $('#mai-general-detail-export').on('click', function() {
+        if (!currentDetailData || !currentDetailData.length) {
+            alert('No hay datos para exportar.');
+            return;
+        }
+
+        if (typeof XLSX === 'undefined') {
+            alert('No se puede exportar a Excel porque no está disponible la librería XLSX.');
+            return;
+        }
+
+        var wsData = [];
+
+        // Encabezado principal
+        wsData.push(['Detalle de usuarios']);
+        wsData.push(['Segmento', currentDetailTitle || 'N/A']);
+
+        if (currentRangeLabel) {
+            wsData.push(['Rango de fechas', currentRangeLabel]);
+        } else {
+            wsData.push(['Rango de fechas', 'Sin filtro']);
+        }
+
+        wsData.push([]); // fila en blanco
+
+        // Encabezados de tabla
+        wsData.push(['Nombre completo', 'Correo', 'Último acceso']);
+
+        // Datos
+        currentDetailData.forEach(function(r) {
+            wsData.push([
+                r.fullname || '',
+                r.email || '',
+                r.lastaccess || ''
+            ]);
+        });
+
+        // Construir hoja y libro
+        var ws = XLSX.utils.aoa_to_sheet(wsData);
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Usuarios');
+
+        // Generar binario y descargar
+        var wbout = XLSX.write(wb, {bookType: 'xlsx', type: 'array'});
+        var blob = new Blob(
+            [wbout],
+            {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}
+        );
+
+        var link = document.createElement('a');
+        var filename = 'usuarios_' + (currentSegment || 'detalle') + '.xlsx';
+
+        if (navigator.msSaveBlob) {
+            navigator.msSaveBlob(blob, filename);
+        } else {
+            var url = URL.createObjectURL(blob);
+            link.href  = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+    });
+
+    // Botones de cada KPI → abren el modal
+    $('.local-mai-kpi-view-btn').on('click', function() {
+        var segment = $(this).data('segment');
+        var title   = $(this).data('title') || '';
+        loadDetail(segment, title);
+    });
+
+    // Botones de filtro de fechas
+    $('#mai-general-apply-filters').on('click', function() {
+        loadData();
+    });
+
+    $('#mai-general-clear-filters').on('click', function() {
+        $('#mai-general-startdate').val('');
+        $('#mai-general-enddate').val('');
+        loadData();
+    });
+
+    // Cargar datos al entrar a la vista.
+    loadData();
+});
+{{/js}}
+

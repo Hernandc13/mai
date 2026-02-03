@@ -1,0 +1,680 @@
+{{! local/mai/templates/panel.mustache }}
+<div class="mai-prog-wrapper">
+
+  <!-- Panel de filtros -->
+  <div class="mai-filters-card">
+    <div class="mai-filters-grid">
+      <div class="mai-filter">
+        <label>Categoría raíz</label>
+        <select id="mai-filter-cat1" class="mai-select">
+          <option value="0">Selecciona una categoría...</option>
+        </select>
+      </div>
+
+      <div class="mai-filter">
+        <label>Nivel</label>
+        <select id="mai-filter-cat2" class="mai-select" disabled>
+          <option value="0">Selecciona un nivel...</option>
+        </select>
+      </div>
+
+      <div class="mai-filter">
+        <label>Programa académico</label>
+        <select id="mai-filter-program" class="mai-select" disabled>
+          <option value="0">Selecciona un programa académico...</option>
+        </select>
+      </div>
+
+      <div class="mai-filter">
+        <label>Fecha desde</label>
+        <input type="date" id="mai-filter-from" class="mai-input">
+      </div>
+
+      <div class="mai-filter">
+        <label>Fecha hasta</label>
+        <input type="date" id="mai-filter-to" class="mai-input">
+      </div>
+    </div>
+
+    <div class="mai-filters-actions">
+      <button type="button" id="mai-btn-refresh" class="mai-btn">
+        Actualizar
+      </button>
+      <button type="button" id="mai-btn-clear" class="mai-btn mai-btn-ghost">
+        Limpiar fechas
+      </button>
+      <span class="mai-filters-hint" id="mai-prog-hint">
+        Selecciona categoría, nivel y programa para visualizar métricas.
+      </span>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="mai-kpis">
+    <div class="mai-kpi">
+      <span class="k-pill">Estudiantes</span>
+      <div class="k-value" id="k-enrolled">-</div>
+      <div class="k-sub">Total inscritos del programa</div>
+    </div>
+
+    <div class="mai-kpi">
+      <span class="k-pill k-pill-success">Activos</span>
+      <div class="k-value" id="k-active">-</div>
+      <div class="k-sub">Ingresaron y completaron algo</div>
+    </div>
+
+    <div class="mai-kpi">
+      <span class="k-pill k-pill-warning">Inactivos</span>
+      <div class="k-value" id="k-inactive">-</div>
+      <div class="k-sub">Ingresaron sin completar nada</div>
+    </div>
+
+    <div class="mai-kpi">
+      <span class="k-pill k-pill-danger">Nunca</span>
+      <div class="k-value" id="k-never">-</div>
+      <div class="k-sub">Matriculados sin accesos</div>
+    </div>
+
+    <div class="mai-kpi">
+      <span class="k-pill">Retención</span>
+      <div class="k-value" id="k-retention">-</div>
+      <div class="k-sub">% activos sobre inscritos</div>
+    </div>
+
+    <div class="mai-kpi">
+      <span class="k-pill">Participación</span>
+      <div class="k-value" id="k-participation">-</div>
+      <div class="k-sub">% que ingresaron al menos una vez</div>
+    </div>
+
+    <div class="mai-kpi">
+      <span class="k-pill">Progreso</span>
+      <div class="k-value" id="k-avgprogress">-</div>
+      <div class="k-sub">Promedio de avance del programa</div>
+    </div>
+
+    <div class="mai-kpi">
+      <span class="k-pill">Cursos</span>
+      <div class="k-value" id="k-coursescount">-</div>
+      <div class="k-sub">Cursos visibles del programa</div>
+    </div>
+
+    <div class="mai-kpi">
+      <span class="k-pill">Riesgo</span>
+      <div class="k-value" id="k-riskcount">-</div>
+      <div class="k-sub">Cursos críticos detectados</div>
+    </div>
+  </div>
+
+  <!-- Gráficas -->
+  <div class="mai-charts">
+
+    <div class="mai-chart-card">
+      <div class="c-head">
+        <div>
+          <h4>Desempeño General del programa</h4>
+          <span>Retención / Participación / Progreso promedio</span>
+        </div>
+        <button type="button" class="mai-chart-btn" data-detail="pulse">
+          Detalle
+        </button>
+      </div>
+      <div id="chart-pulse"></div>
+    </div>
+
+    <div class="mai-chart-card">
+      <div class="c-head">
+        <div>
+          <h4>Distribución de estatus</h4>
+          <span>Activos / Inactivos / Nunca ingresaron</span>
+        </div>
+        <button type="button" class="mai-chart-btn" data-detail="distribution">
+          Detalle
+        </button>
+      </div>
+      <div id="chart-distribution"></div>
+    </div>
+
+    <div class="mai-chart-card">
+      <div class="c-head">
+        <div>
+          <h4>Estado por cuatrimestre</h4>
+          <span>Barra apilada por cohorte académica</span>
+        </div>
+        <button type="button" class="mai-chart-btn" data-detail="term_status">
+          Detalle
+        </button>
+      </div>
+      <div id="chart-term-status"></div>
+    </div>
+
+    <div class="mai-chart-card">
+      <div class="c-head">
+        <div>
+          <h4>Desempeño por cuatrimestre</h4>
+          <span>Participación vs Progreso (tamaño = inscritos)</span>
+        </div>
+        <button type="button" class="mai-chart-btn" data-detail="scatter_terms">
+          Detalle
+        </button>
+      </div>
+      <div id="chart-scatter-terms"></div>
+    </div>
+
+    <div class="mai-chart-card">
+      <div class="c-head">
+        <div>
+          <h4>Progreso promedio por cuatrimestre</h4>
+          <span>Avance total de actividades con finalización habilitada</span>
+        </div>
+        <button type="button" class="mai-chart-btn" data-detail="term_progress">
+          Detalle
+        </button>
+      </div>
+      <div id="chart-term-progress"></div>
+    </div>
+
+    <div class="mai-chart-card">
+      <div class="c-head">
+        <div>
+          <h4>Cursos en riesgo</h4>
+          <span>Ranking por bajo progreso y baja retención</span>
+        </div>
+        <button type="button" class="mai-chart-btn" data-detail="course_risk">
+          Detalle
+        </button>
+      </div>
+      <div id="chart-course-risk"></div>
+    </div>
+
+  </div>
+
+  <!-- Tabla principal -->
+  <div class="mai-table-card">
+    <div class="t-head">
+      <div>
+        <h4>Resumen por cuatrimestre</h4>
+        <span>Tabla resumida con exportación</span>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table id="mai-terms-table" class="display nowrap" style="width:100%">
+        <thead>
+          <tr>
+            <th>Cuatrimestre</th>
+            <th class="text-right">Cursos</th>
+            <th class="text-right">Inscritos</th>
+            <th class="text-right">Activos</th>
+            <th class="text-right">Inactivos</th>
+            <th class="text-right">Nunca</th>
+            <th class="text-right">Retención %</th>
+            <th class="text-right">Participación %</th>
+            <th class="text-right">Progreso %</th>
+            <th class="text-right">% Finalizan todo</th>
+            <th class="text-right">Act. total</th>
+            <th class="text-right">Act. completadas</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mai-status" id="mai-prog-status">
+    Selecciona un programa para iniciar.
+  </div>
+
+</div>
+
+<!-- Modal global (sin Bootstrap) -->
+<div id="mai-modal-backdrop" class="mai-modal-backdrop"></div>
+
+<div id="mai-modal" class="mai-modal">
+  <div class="mai-modal-content">
+
+    <div class="mai-modal-header">
+      <div class="mai-modal-head-left">
+        <button type="button" id="mai-modal-back" class="mai-modal-back" title="Regresar">
+          ←
+        </button>
+        <h4 id="mai-modal-title"></h4>
+      </div>
+      <button type="button" id="mai-modal-close" class="mai-modal-close">&times;</button>
+    </div>
+
+    <div class="mai-modal-body">
+      <p id="mai-modal-desc" class="mai-modal-desc"></p>
+
+      <div class="mai-modal-tools" id="mai-modal-tools"></div>
+
+      <div class="table-responsive">
+        <table id="mai-detail-table" class="display nowrap" style="width:100%">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{{#js}}
+window.MAI_PANEL_PROGRAM = {
+  ajaxurl: '{{{ajaxurl}}}',
+  exporturl: '{{{exporturl}}}',
+  sesskey: '{{sesskey}}'
+};
+{{/js}}
+
+<style>
+/* (Tu CSS completo sin cambios) */
+:root{
+  --mai-maroon:#8C253E;
+  --mai-orange:#FF7000;
+
+  --mai-green:#22c55e;
+  --mai-yellow:#eab308;
+  --mai-red:#ef4444;
+
+  --mai-bg:#ffffff;
+  --mai-ink:#0f172a;
+  --mai-muted:#64748b;
+  --mai-soft:#f8fafc;
+  --mai-border: rgba(148,163,184,0.25);
+  --mai-shadow: 0 14px 34px rgba(15, 23, 42, .06);
+}
+
+/* Wrapper */
+.mai-prog-wrapper{ padding: 12px 0 30px; }
+
+/* Filters */
+.mai-filters-card{
+  background: var(--mai-bg);
+  border-radius: 16px;
+  padding: 14px 16px 10px;
+  border: 1px solid var(--mai-border);
+  box-shadow: var(--mai-shadow);
+  margin-bottom: 12px;
+}
+.mai-filters-grid{
+  display:grid;
+  grid-template-columns: repeat(5, minmax(0,1fr));
+  gap: 10px;
+}
+@media(max-width:1199px){
+  .mai-filters-grid{ grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@media(max-width:768px){
+  .mai-filters-grid{ grid-template-columns: 1fr; }
+}
+
+.mai-filter label{
+  font-size: .70rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: #94a3b8;
+  margin-bottom: 2px;
+  display:block;
+}
+
+.mai-select, .mai-input{
+  width:100%;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(148,163,184,0.9);
+  padding: 4px 10px;
+  font-size: .86rem;
+  background: #fff;
+}
+
+.mai-filters-actions{
+  display:flex;
+  align-items:center;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.mai-btn{
+  border:none;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: .74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  background: linear-gradient(135deg, var(--mai-maroon), var(--mai-orange));
+  color: #fff;
+  cursor:pointer;
+  box-shadow: 0 8px 18px rgba(140,37,62, .22);
+}
+.mai-btn-ghost{
+  background: #fff;
+  color: var(--mai-maroon);
+  border: 1px solid rgba(140,37,62, .25);
+  box-shadow: none;
+}
+.mai-filters-hint{
+  font-size: .80rem;
+  color: var(--mai-muted);
+  margin-left: 2px;
+}
+
+/* KPIs */
+.mai-kpis{
+  display:grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 10px;
+  margin: 10px 0 14px;
+}
+@media(max-width:1199px){
+  .mai-kpis{ grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@media(max-width:991px){
+  .mai-kpis{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media(max-width:575px){
+  .mai-kpis{ grid-template-columns: 1fr; }
+}
+
+.mai-kpi{
+  position: relative;
+  background: #fff;
+  border-radius: 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(140, 37, 62, 0.10);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, .05);
+  overflow:hidden;
+}
+.mai-kpi::before{
+  content:"";
+  position:absolute; inset:0;
+  background:
+    radial-gradient(circle at top left, rgba(255,112,0,0.10), transparent 55%),
+    radial-gradient(circle at bottom right, rgba(140,37,62,0.16), transparent 55%);
+  pointer-events:none;
+}
+
+.k-pill{
+  display:inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: .60rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  background: rgba(140,37,62,0.08);
+  color: var(--mai-maroon);
+  position:relative; z-index:1;
+}
+.k-pill-success{ background: rgba(34,197,94,0.12); color:#166534; }
+.k-pill-warning{ background: rgba(234,179,8,0.16); color:#92400e; }
+.k-pill-danger{ background: rgba(239,68,68,0.15); color:#b91c1c; }
+
+.k-value{
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--mai-maroon);
+  margin-top: 4px;
+  position:relative; z-index:1;
+}
+.k-sub{
+  font-size: .70rem;
+  color: #475569;
+  margin-top: 2px;
+  position:relative; z-index:1;
+}
+
+/* Charts */
+.mai-charts{
+  display:grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+@media(max-width:991px){
+  .mai-charts{ grid-template-columns: 1fr; }
+}
+
+.mai-chart-card{
+  background: #fff;
+  border-radius: 18px;
+  padding: 12px 14px 6px;
+  border: 1px solid var(--mai-border);
+  box-shadow: var(--mai-shadow);
+}
+
+.c-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.c-head h4{
+  font-size: .98rem;
+  font-weight: 800;
+  margin: 0 0 2px 0;
+  color: var(--mai-ink);
+}
+.c-head span{
+  font-size: .75rem;
+  color: #94a3b8;
+}
+
+.mai-chart-btn{
+  border:none;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: .70rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  background: linear-gradient(135deg, var(--mai-maroon), var(--mai-orange));
+  color: #fff;
+  cursor:pointer;
+  box-shadow: 0 6px 14px rgba(140,37,62, .22);
+  white-space: nowrap;
+}
+.mai-chart-btn:hover{ opacity: .92; }
+
+/* Table card */
+.mai-table-card{
+  background:#fff;
+  border-radius: 18px;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--mai-border);
+  box-shadow: var(--mai-shadow);
+}
+
+.t-head h4{
+  font-size: .98rem;
+  font-weight: 800;
+  margin: 0 0 2px 0;
+}
+.t-head span{
+  font-size: .75rem;
+  color: #94a3b8;
+}
+
+/* DataTables general */
+#mai-terms-table th, #mai-terms-table td,
+#mai-detail-table th, #mai-detail-table td{
+  font-size: .78rem;
+}
+
+.dataTables_wrapper .dt-button{
+  border-radius: 999px !important;
+  border: none !important;
+  padding: 4px 12px !important;
+  margin-right: 4px !important;
+  font-size: .70rem !important;
+  font-weight: 700 !important;
+  background: linear-gradient(135deg, var(--mai-maroon), var(--mai-orange)) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 12px rgba(140,37,62,0.2);
+}
+.dataTables_wrapper .dt-button:hover{ opacity: .9; }
+
+.dataTables_wrapper .dataTables_filter label{
+  font-size: .78rem;
+  color: var(--mai-muted);
+}
+.dataTables_wrapper .dataTables_filter input{
+  margin-left: .35rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148,163,184,0.9);
+  padding: 3px 10px;
+  font-size: .78rem;
+}
+
+.mai-status{
+  margin-top: 10px;
+  font-size: .85rem;
+  color: var(--mai-muted);
+}
+
+/* Modal */
+.mai-modal-backdrop{
+  position: fixed; inset: 0;
+  background: rgba(15,23,42,0.45);
+  opacity: 0;
+  pointer-events:none;
+  transition: opacity .2s ease;
+  z-index: 999;
+}
+.mai-modal{
+  position: fixed; inset: 0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  pointer-events:none;
+  transform: translateY(10px);
+  transition: opacity .2s ease, transform .2s ease;
+  z-index: 1000;
+}
+.mai-modal-visible{
+  opacity:1 !important;
+  pointer-events:auto !important;
+  transform: translateY(0) !important;
+}
+
+.mai-modal-content{
+  background:#fff;
+  border-radius: 18px;
+  width: min(980px, 96%);
+  max-height: 82vh;
+  border: 1px solid rgba(148,163,184,0.35);
+  box-shadow: 0 22px 48px rgba(15,23,42,0.25);
+  display:flex;
+  flex-direction: column;
+}
+
+.mai-modal-header{
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(226,232,240,0.9);
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, rgba(140,37,62,0.05), rgba(255,112,0,0.05));
+}
+.mai-modal-head-left{
+  display:flex;
+  align-items:center;
+  gap: 8px;
+}
+.mai-modal-back{
+  border: 1px solid rgba(148,163,184,0.35);
+  background: #fff;
+  color: var(--mai-ink);
+  border-radius: 10px;
+  padding: 2px 8px 3px;
+  font-size: .95rem;
+  cursor:pointer;
+  display:none;
+}
+.mai-modal-back.visible{ display:inline-flex; }
+
+.mai-modal-header h4{
+  margin:0;
+  font-size: .95rem;
+  font-weight: 800;
+  color: var(--mai-ink);
+}
+
+.mai-modal-close{
+  border:none;
+  background: transparent;
+  font-size: 1.3rem;
+  line-height:1;
+  cursor:pointer;
+  color: #64748b;
+}
+.mai-modal-close:hover{ color:#111827; }
+
+.mai-modal-body{
+  padding: 10px 14px 14px;
+  overflow:auto;
+}
+.mai-modal-desc{
+  font-size: .80rem;
+  color: var(--mai-muted);
+  margin-bottom: 8px;
+}
+
+.mai-modal-tools{
+  display:flex;
+  gap: 8px;
+  margin: 6px 0 10px;
+  flex-wrap: wrap;
+}
+
+.mai-mini-btn{
+  border: 1px solid rgba(140,37,62,.22);
+  background: #fff;
+  color: var(--mai-maroon);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: .70rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  cursor:pointer;
+}
+.mai-mini-btn.primary{
+  border:none;
+  background: linear-gradient(135deg, var(--mai-maroon), var(--mai-orange));
+  color: #fff;
+}
+
+/* Botones dentro de tablas de detalle */
+.mai-row-btn{
+  border:none;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: .68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  background: rgba(140,37,62,0.08);
+  color: var(--mai-maroon);
+  cursor:pointer;
+}
+.mai-row-btn.primary{
+  background: linear-gradient(135deg, var(--mai-maroon), var(--mai-orange));
+  color: #fff;
+}
+
+/* FIX tema: asegurar que botones Buttons sean clicables */
+.dataTables_wrapper .dt-buttons,
+.dataTables_wrapper .dt-button{
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 20;
+}
+.dataTables_wrapper{
+  position: relative;
+  z-index: 10;
+}
+
+</style>

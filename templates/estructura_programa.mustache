@@ -1,0 +1,1145 @@
+{{!
+    Vista por categoría (hasta nivel 3)
+    - Selección jerárquica: Categoría raíz (nivel 1) -> Subcategoría (nivel 2) -> Subcategoría (nivel 3)
+    - El análisis funciona con cualquier nivel seleccionado (1..3)
+    - Se consideran cursos de la categoría seleccionada y TODOS sus descendientes
+}}
+
+<style>
+/* ====== Modal custom para detalle de usuarios por curso (sin Bootstrap JS) ====== */
+
+#mai-program-detail-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+#mai-program-detail-overlay.is-open { display: flex; }
+
+#mai-program-detail-modal {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.35);
+    max-width: 1200px;
+    width: 96%;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-size: 14px;
+}
+
+.mai-program-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f9fafb;
+}
+
+.mai-program-modal-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.mai-program-modal-close-btn {
+    border: none;
+    background: transparent;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 8px;
+    color: #6b7280;
+}
+.mai-program-modal-close-btn:hover { color: #111827; }
+
+.mai-program-modal-body {
+    padding: 12px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+}
+
+.mai-program-modal-footer {
+    padding: 10px 16px;
+    border-top: 1px solid #e5e7eb;
+    text-align: right;
+    background: #f9fafb;
+}
+
+/* Alerts */
+.mai-program-alert {
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+.mai-program-alert-info {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+}
+.mai-program-alert-error {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+.mai-program-hidden { display: none !important; }
+
+/* Toolbar superior del modal: Excel + buscador */
+.mai-program-detail-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.mai-program-detail-toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.mai-program-detail-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    justify-content: flex-end;
+}
+
+/* Botones pill */
+.mai-program-btn {
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 6px 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.mai-program-btn-primary { background: #16a34a; color: #ffffff; }
+.mai-program-btn-primary:hover { background: #15803d; }
+.mai-program-btn-secondary { background: #e5e7eb; color: #111827; }
+.mai-program-btn-secondary:hover { background: #d1d5db; }
+
+/* Botón "Ver usuarios" en la tabla principal */
+.mai-program-detail-btn {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    background: #0ea5e9;
+    color: #ffffff;
+    white-space: nowrap;
+}
+.mai-program-detail-btn:hover { background: #0284c7; }
+
+/* Buscador del modal */
+#mai-program-detail-search {
+    min-width: 260px;
+    max-width: 360px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid #d1d5db;
+    font-size: 13px;
+}
+#mai-program-detail-search:focus {
+    outline: none;
+    border-color: #8C253E;
+    box-shadow: 0 0 0 1px rgba(140, 37, 62, 0.12);
+}
+.mai-program-detail-search-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4b5563;
+}
+
+/* Tabs segmentación */
+.mai-program-seg-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.mai-program-seg-tab {
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #111827;
+    border-radius: 999px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.mai-program-seg-tab strong { font-weight: 700; }
+.mai-program-seg-tab.is-active {
+    border-color: #8C253E;
+    box-shadow: 0 0 0 2px rgba(140, 37, 62, 0.10);
+}
+.mai-program-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: #f3f4f6;
+    color: #111827;
+}
+.mai-badge-active { background:#dcfce7; color:#166534; }
+.mai-badge-inactive { background:#fef9c3; color:#854d0e; }
+.mai-badge-never { background:#fee2e2; color:#991b1b; }
+
+/* Tabla del modal */
+.mai-program-detail-table-wrapper {
+    max-height: 58vh;
+    overflow: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+.mai-program-detail-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.mai-program-detail-table thead th {
+    position: sticky;
+    top: 0;
+    background-color: #f9fafb;
+    z-index: 2;
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+    font-weight: 600;
+    color: #374151;
+    white-space: nowrap;
+}
+.mai-program-detail-table tbody td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #f3f4f6;
+    color: #374151;
+    vertical-align: top;
+}
+.mai-program-detail-table tbody tr:nth-child(even) { background-color: #f9fafb; }
+.mai-program-detail-table tbody tr:hover { background-color: #eff6ff; }
+
+.mai-col-center { text-align:center; }
+
+.mai-program-dates-row {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+}
+.mai-program-dates-row label {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+</style>
+
+<div class="mai-program-wrapper">
+
+    <!-- Filtros -->
+    <div class="mai-program-filters-card">
+        <div class="mai-program-filters-header">
+            <span class="mai-program-filters-title">Filtros</span>
+            <span class="mai-program-filters-help">
+                Los resultados se calculan para la categoría seleccionada.
+            </span>
+        </div>
+
+        <div class="mai-program-filters-grid">
+
+            <!-- Nivel 1 -->
+            <div class="mai-program-filter-group">
+                <label for="mai-program-cat1" class="mai-program-label">Categoría:</label>
+                <select id="mai-program-cat1" class="custom-select mai-program-select">
+                    <option value="0">Selecciona una categoría...</option>
+                </select>
+            </div>
+
+            <!-- Nivel 2 -->
+            <div class="mai-program-filter-group">
+                <label for="mai-program-cat2" class="mai-program-label">Nivel:</label>
+                <select id="mai-program-cat2" class="custom-select mai-program-select" disabled>
+                    <option value="0">Selecciona una opción...</option>
+                </select>
+            </div>
+
+            <!-- Nivel 3 -->
+            <div class="mai-program-filter-group">
+                <label for="mai-program-cat3" class="mai-program-label">Programa:</label>
+                <select id="mai-program-cat3" class="custom-select mai-program-select" disabled>
+                    <option value="0">Selecciona una opción...</option>
+                </select>
+            </div>
+
+        </div>
+
+        <!-- Rango de fechas -->
+        <div class="mai-program-dates-row">
+            <div>
+                <label for="mai-program-startdate">Fecha inicial</label><br>
+                <input type="date" id="mai-program-startdate" class="form-control form-control-sm">
+            </div>
+            <div>
+                <label for="mai-program-enddate">Fecha final</label><br>
+                <input type="date" id="mai-program-enddate" class="form-control form-control-sm">
+            </div>
+            <div>
+                <button type="button" id="mai-program-apply-dates" class="btn btn-primary btn-sm">
+                    <i class="fa fa-filter"></i> Aplicar rango
+                </button>
+                <button type="button" id="mai-program-clear-dates" class="btn btn-outline-secondary btn-sm">
+                    Limpiar
+                </button>
+            </div>
+        </div>
+
+        <div id="mai-program-filters-status" class="mai-program-filters-status">
+            <span class="mai-program-filters-status-text">Selecciona una categoría para ver resultados.</span>
+        </div>
+    </div>
+
+    <!-- KPI -->
+    <div class="mai-program-kpi-card">
+        <div class="mai-program-kpi-header">
+            <span class="mai-program-kpi-label">Cursos en la selección</span>
+        </div>
+        <div class="mai-program-kpi-value" id="mai-program-totalcourses">-</div>
+        <div class="mai-program-kpi-footer">
+            <span class="mai-program-kpi-tag">Total de cursos dentro de la categoría seleccionada.</span>
+        </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="mai-program-table-card">
+        <div class="mai-program-table-header">
+            <h4 class="mai-program-table-title">Detalle de cursos</h4>
+            <p class="mai-program-table-subtitle">Se muestran únicamente usuarios estudiantes.</p>
+        </div>
+
+          <div class="mai-program-export-bar">
+            <span class="mai-program-export-label">Exportar:</span>
+            <button type="button" id="mai-program-export-excel" class="btn btn-sm mai-btn-export mai-btn-export-excel">
+                <i class="fa-solid fa-file-excel"></i> Excel
+            </button>
+            <button type="button" id="mai-program-export-csv" class="btn btn-sm mai-btn-export mai-btn-export-csv">
+                <i class="fa-solid fa-file-csv"></i> CSV
+            </button>
+            <button type="button" id="mai-program-export-pdf" class="btn btn-sm mai-btn-export mai-btn-export-pdf">
+                <i class="fa-solid fa-file-pdf"></i> PDF
+            </button>
+        </div>
+
+        <div class="mai-program-table-search">
+            <label for="mai-program-search" class="mai-program-label">Buscar:</label>
+            <input type="search" id="mai-program-search" class="form-control form-control-sm"
+                   placeholder="Escribe para filtrar cursos...">
+        </div>
+
+        <div class="mai-program-table-scroll">
+            <table id="mai-program-courses-table" class="mai-program-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Curso</th>
+                        <th class="mai-th-inscritos">Inscritos</th>
+                        <th class="mai-th-activos">Activos</th>
+                        <th class="mai-th-inactivos">Inactivos</th>
+                        <th class="mai-th-never">Nunca ingresaron</th>
+                        <th>Retención (%)</th>
+                        <th class="mai-th-detalle">Detalle</th>
+                    </tr>
+                </thead>
+                <tbody>{{! Se llena por JS }}</tbody>
+            </table>
+        </div>
+
+        <div id="mai-program-table-empty" class="mai-program-table-empty d-none">
+            No hay cursos para la selección actual.
+        </div>
+    </div>
+
+    <!-- Gráfica -->
+    <div class="mai-program-chart-card">
+        <div class="mai-program-chart-header">
+            <h4 class="mai-program-chart-title">Distribución de usuarios por curso</h4>
+            <p class="mai-program-chart-subtitle">
+                Barras apiladas por curso: usuarios activos, inactivos y que nunca ingresaron.
+            </p>
+        </div>
+        <div id="mai-program-chart"></div>
+    </div>
+
+</div>
+
+<!-- MODAL CUSTOM -->
+<div id="mai-program-detail-overlay" aria-hidden="true">
+    <div id="mai-program-detail-modal" role="dialog" aria-modal="true" aria-labelledby="mai-program-detail-title">
+
+        <div class="mai-program-modal-header">
+            <h5 class="mai-program-modal-title" id="mai-program-detail-title">Usuarios del curso</h5>
+            <button type="button" class="mai-program-modal-close-btn" data-role="mai-program-modal-close" aria-label="Cerrar">
+                &times;
+            </button>
+        </div>
+
+        <div class="mai-program-modal-body">
+
+            <div id="mai-program-detail-loading" class="mai-program-alert mai-program-alert-info mai-program-hidden">
+                Cargando usuarios del curso...
+            </div>
+            <div id="mai-program-detail-error" class="mai-program-alert mai-program-alert-error mai-program-hidden">
+                Ocurrió un error al obtener los usuarios del curso.
+            </div>
+
+            <div class="mai-program-detail-toolbar">
+                <div class="mai-program-detail-toolbar-left">
+                    <button type="button" id="mai-program-detail-export" class="mai-program-btn mai-program-btn-primary">
+                        <i class="fa fa-file-excel"></i><span>Exportar a Excel</span>
+                    </button>
+                </div>
+                <div class="mai-program-detail-toolbar-right">
+                    <span class="mai-program-detail-search-label">Buscar en resultados:</span>
+                    <input type="text" id="mai-program-detail-search" placeholder="Filtrar por nombre, correo, grupo o cohorte">
+                </div>
+            </div>
+
+            <!-- Tabs segmentación -->
+            <div class="mai-program-seg-tabs" role="tablist" aria-label="Segmentación de usuarios">
+                <button type="button" class="mai-program-seg-tab is-active" data-seg="active" role="tab" aria-selected="true">
+                    <strong>Activos</strong> <span class="mai-program-badge mai-badge-active" id="mai-seg-count-active">0</span>
+                </button>
+                <button type="button" class="mai-program-seg-tab" data-seg="inactive" role="tab" aria-selected="false">
+                    <strong>Inactivos</strong> <span class="mai-program-badge mai-badge-inactive" id="mai-seg-count-inactive">0</span>
+                </button>
+                <button type="button" class="mai-program-seg-tab" data-seg="never" role="tab" aria-selected="false">
+                    <strong>Nunca ingresaron</strong> <span class="mai-program-badge mai-badge-never" id="mai-seg-count-never">0</span>
+                </button>
+            </div>
+
+            <!-- Tab: Activos -->
+            <div class="mai-program-detail-table-wrapper" id="mai-seg-wrap-active">
+                <table class="mai-program-detail-table" id="mai-program-detail-table-active">
+                    <thead>
+                        <tr>
+                            <th>Nombre completo</th>
+                            <th>Correo</th>
+                            <th>Grupo</th>
+                            <th>Cohorte</th>
+                            <th class="mai-col-center">Fecha matrícula</th>
+                            <th class="mai-col-center">Actividades completadas</th>
+                            <th class="mai-col-center">Avance</th>
+                            <th class="mai-col-center">Último acceso</th>
+                            <th class="mai-col-center">Minutos</th>
+                            <th class="mai-col-center">Clics</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- Tab: Inactivos -->
+            <div class="mai-program-detail-table-wrapper mai-program-hidden" id="mai-seg-wrap-inactive">
+                <table class="mai-program-detail-table" id="mai-program-detail-table-inactive">
+                    <thead>
+                        <tr>
+                            <th>Nombre completo</th>
+                            <th>Correo</th>
+                            <th>Grupo</th>
+                            <th>Cohorte</th>
+                            <th class="mai-col-center">Fecha matrícula</th>
+                            <th class="mai-col-center">Actividades completadas</th>
+                            <th class="mai-col-center">Avance</th>
+                            <th class="mai-col-center">Último acceso</th>
+                            <th class="mai-col-center">Minutos</th>
+                            <th class="mai-col-center">Clics</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- Tab: Nunca -->
+            <div class="mai-program-detail-table-wrapper mai-program-hidden" id="mai-seg-wrap-never">
+                <table class="mai-program-detail-table" id="mai-program-detail-table-never">
+                    <thead>
+                        <tr>
+                            <th>Nombre completo</th>
+                            <th>Correo</th>
+                            <th>Grupo</th>
+                            <th>Cohorte</th>
+                            <th class="mai-col-center">Fecha matrícula</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <div class="mai-program-modal-footer">
+            <button type="button" class="mai-program-btn mai-program-btn-secondary" data-role="mai-program-modal-close">Cerrar</button>
+        </div>
+
+    </div>
+</div>
+
+{{#js}}
+require(['jquery'], function($) {
+
+    var ajaxUrl   = '{{{ajaxurl_programa}}}';
+    var exportUrl = '{{{exporturl_programa}}}';
+    var sesskey   = '{{sesskey}}';
+
+    var chart = null;
+    var chartElement = document.getElementById('mai-program-chart');
+    var coursesMeta = [];
+    var tableData = [];
+
+    var currentCategoryId = 0;
+
+    var currentCourseDetail = null;
+
+    // Estructura segmentada actual para export/buscador:
+    var currentCourseUsersSeg = { active: [], inactive: [], never: [] };
+    var currentSeg = 'active';
+
+    function setStatus(message) {
+        $('#mai-program-filters-status .mai-program-filters-status-text').text(message);
+    }
+
+    function getSelectedCategoryId() {
+        var c3 = $('#mai-program-cat3').val();
+        var c2 = $('#mai-program-cat2').val();
+        var c1 = $('#mai-program-cat1').val();
+
+        if (c3 && c3 !== '0') return c3;
+        if (c2 && c2 !== '0') return c2;
+        if (c1 && c1 !== '0') return c1;
+        return '0';
+    }
+
+    function getDateFilters() {
+        return {
+            startdate: $('#mai-program-startdate').val() || '',
+            enddate:   $('#mai-program-enddate').val()   || ''
+        };
+    }
+
+    function formatDateLocal(ymd) {
+        if (!ymd) return '';
+        var p = ymd.split('-');
+        if (p.length !== 3) return ymd;
+        return p[2] + '/' + p[1] + '/' + p[0];
+    }
+
+    function getRangeLabel(d) {
+        var sd = d.startdate, ed = d.enddate;
+        if (!sd && !ed) return '';
+        if (sd && ed) return 'Del ' + formatDateLocal(sd) + ' al ' + formatDateLocal(ed);
+        if (sd) return 'Desde ' + formatDateLocal(sd);
+        return 'Hasta ' + formatDateLocal(ed);
+    }
+
+    function resetResults() {
+        $('#mai-program-totalcourses').text('-');
+        tableData = [];
+        renderTable(tableData);
+        if (chart) chart.updateSeries([{ data: [] }, { data: [] }, { data: [] }]);
+        $('#mai-program-table-empty').addClass('d-none');
+    }
+
+    function renderTable(rows) {
+        var $tbody = $('#mai-program-courses-table tbody');
+        $tbody.empty();
+
+        if (!rows || !rows.length) {
+            $('#mai-program-table-empty').removeClass('d-none');
+            return;
+        }
+        $('#mai-program-table-empty').addClass('d-none');
+
+        rows.forEach(function(c, index) {
+            var $tr = $('<tr>');
+            $tr.append($('<td>').text(index + 1));
+            $tr.append($('<td>').text('Curso ' + (c.index + 1) + ' - ' + c.fullname));
+            $tr.append($('<td>').text(c.enrolled));
+            $tr.append($('<td>').text(c.active));
+            $tr.append($('<td>').text(c.inactive));
+            $tr.append($('<td>').text(c.never));
+            $tr.append($('<td>').text((Number(c.retention) || 0).toFixed(1)));
+
+            var $btn = $('<button>', {
+                type: 'button',
+                class: 'mai-program-detail-btn',
+                'data-courseid': c.id,
+                'data-coursename': c.fullname
+            }).text('Ver usuarios');
+
+            $tr.append($('<td>').append($btn));
+            $tbody.append($tr);
+        });
+    }
+
+    function applySearch() {
+        var term = ($('#mai-program-search').val() || '').toLowerCase().trim();
+        if (!term) { renderTable(tableData); return; }
+
+        var filtered = tableData.filter(function(c) {
+            var label = 'curso ' + (c.index + 1);
+            return ((c.fullname || '').toLowerCase().indexOf(term) !== -1 || label.indexOf(term) !== -1);
+        });
+
+        renderTable(filtered);
+    }
+
+    function loadTopCategories() {
+        $.ajax({
+            method: 'GET',
+            url: ajaxUrl,
+            dataType: 'json',
+            data: { action: 'topcategories', sesskey: sesskey }
+        }).done(function(res) {
+            var $cat1 = $('#mai-program-cat1');
+            $cat1.empty().append('<option value="0">Selecciona una categoría...</option>');
+
+            if (!res || !res.success || !res.categories) {
+                setStatus('No se pudieron cargar las categorías.');
+                return;
+            }
+
+            res.categories.forEach(function(cat) {
+                $cat1.append($('<option>', { value: cat.id, text: cat.name }));
+            });
+
+            $cat1.prop('disabled', false);
+            setStatus('Selecciona una categoría para ver resultados.');
+        }).fail(function() {
+            setStatus('Error al cargar las categorías.');
+        });
+    }
+
+    function loadSubcategories(parentId, targetSelectId, placeholder) {
+        var $t = $(targetSelectId);
+        $t.empty().append('<option value="0">' + placeholder + '</option>');
+
+        if (!parentId || parentId === '0') {
+            $t.prop('disabled', true);
+            return $.Deferred().resolve([]).promise();
+        }
+
+        return $.ajax({
+            method: 'GET',
+            url: ajaxUrl,
+            dataType: 'json',
+            data: { action: 'subcategories', parentid: parentId, sesskey: sesskey }
+        }).then(function(res) {
+            if (!res || !res.success || !res.categories) {
+                $t.prop('disabled', true);
+                return [];
+            }
+
+            res.categories.forEach(function(cat) {
+                $t.append($('<option>', { value: cat.id, text: cat.name }));
+            });
+
+            var hasChildren = (res.categories && res.categories.length > 0);
+            $t.prop('disabled', !hasChildren);
+            return res.categories || [];
+        }).catch(function() {
+            $t.prop('disabled', true);
+            return [];
+        });
+    }
+
+    function updateProgramData(data) {
+        var courses = data.courses || [];
+
+        $('#mai-program-totalcourses').text(data.totalcourses || 0);
+
+        coursesMeta = [];
+        tableData = [];
+
+        var activeData = [], inactiveData = [], neverData = [];
+
+        courses.forEach(function(c, idx) {
+            var label = 'Curso ' + (idx + 1);
+
+            coursesMeta.push({ label: label, fullname: c.fullname });
+
+            tableData.push({
+                id: c.id,
+                index: idx,
+                fullname: c.fullname,
+                enrolled: c.enrolled,
+                active: c.active,
+                inactive: c.inactive,
+                never: c.never,
+                retention: c.retention
+            });
+
+            activeData.push(c.active);
+            inactiveData.push(c.inactive);
+            neverData.push(c.never);
+        });
+
+        renderTable(tableData);
+
+        if (!chartElement || typeof ApexCharts === 'undefined') return;
+
+        var options = {
+            chart: { type: 'bar', height: 360, stacked: true, toolbar: { show: false } },
+            series: [
+                { name: 'Activos', data: activeData },
+                { name: 'Inactivos', data: inactiveData },
+                { name: 'Nunca ingresaron', data: neverData }
+            ],
+            xaxis: { categories: coursesMeta.map(function(m){ return m.label; }), labels: { style: { fontSize: '12px' } } },
+            plotOptions: { bar: { horizontal: false, columnWidth: '55%', borderRadius: 4 } },
+            colors: ['#28a745', '#ffc107', '#dc3545'],
+            dataLabels: {
+                enabled: true,
+                formatter: function(val){ return (Number(val)||0).toLocaleString(); },
+                style: { fontSize: '11px' }
+            },
+            tooltip: {
+                shared: true, intersect: false,
+                custom: function({ series, dataPointIndex, w }) {
+                    var meta = w.config.customData[dataPointIndex] || {label:'', fullname:''};
+                    var html = '<div class="mai-program-tooltip">';
+                    html += '<div class="mai-program-tooltip-title"><strong>' + meta.label + ':</strong> ' + meta.fullname + '</div>';
+                    html += '<div class="mai-program-tooltip-body">';
+                    html += '<div>Activos: ' + (series[0][dataPointIndex] || 0) + '</div>';
+                    html += '<div>Inactivos: ' + (series[1][dataPointIndex] || 0) + '</div>';
+                    html += '<div>Nunca ingresaron: ' + (series[2][dataPointIndex] || 0) + '</div>';
+                    html += '</div></div>';
+                    return html;
+                }
+            },
+            legend: { position: 'top', horizontalAlign: 'center' },
+            grid: { strokeDashArray: 4 },
+            customData: coursesMeta
+        };
+
+        if (chart) {
+            chart.updateOptions({ xaxis: options.xaxis, customData: options.customData });
+            chart.updateSeries(options.series);
+        } else {
+            chart = new ApexCharts(chartElement, options);
+            chart.render();
+        }
+    }
+
+    function loadProgramData(categoryId) {
+        if (!categoryId || categoryId === '0') {
+            resetResults();
+            setStatus('Selecciona una categoría para ver resultados.');
+            return;
+        }
+
+        var dates = getDateFilters();
+        setStatus('Cargando datos...');
+
+        $.ajax({
+            method: 'GET',
+            url: ajaxUrl,
+            dataType: 'json',
+            data: {
+                action: 'programdata',
+                categoryid: categoryId,
+                startdate: dates.startdate,
+                enddate: dates.enddate,
+                sesskey: sesskey
+            }
+        }).done(function(res) {
+            if (!res || !res.success || !res.data) {
+                setStatus('No se pudieron obtener los datos.');
+                return;
+            }
+
+            updateProgramData(res.data);
+
+            var rangeLabel = getRangeLabel(dates);
+            setStatus(rangeLabel ? ('Resultados en el rango: ' + rangeLabel + '.') : 'Resultados para la selección actual.');
+        }).fail(function() {
+            setStatus('Error al obtener los datos.');
+        });
+    }
+
+    // Modal close
+    function openProgramDetailModal() { $('#mai-program-detail-overlay').addClass('is-open').attr('aria-hidden','false'); }
+    function closeProgramDetailModal(){ $('#mai-program-detail-overlay').removeClass('is-open').attr('aria-hidden','true'); }
+
+    $(document).on('click','[data-role="mai-program-modal-close"]', function(){ closeProgramDetailModal(); });
+    $('#mai-program-detail-overlay').on('click', function(e){ if (e.target === this) closeProgramDetailModal(); });
+
+    function setSegment(seg) {
+        currentSeg = seg;
+
+        $('.mai-program-seg-tab').removeClass('is-active').attr('aria-selected','false');
+        $('.mai-program-seg-tab[data-seg="'+seg+'"]').addClass('is-active').attr('aria-selected','true');
+
+        $('#mai-seg-wrap-active').toggleClass('mai-program-hidden', seg !== 'active');
+        $('#mai-seg-wrap-inactive').toggleClass('mai-program-hidden', seg !== 'inactive');
+        $('#mai-seg-wrap-never').toggleClass('mai-program-hidden', seg !== 'never');
+
+        applyCourseDetailSearch();
+    }
+
+    $(document).on('click', '.mai-program-seg-tab', function() {
+        setSegment($(this).data('seg'));
+    });
+
+    // --- NUEVO: expandir filas por grupo (una fila por cada grupo del usuario) ---
+    function splitGroups(groupStr) {
+        var s = (groupStr || '').toString().trim();
+        if (!s) return [''];
+
+        // separadores comunes: coma, punto y coma, pipe, saltos, etc.
+        var parts = s.split(/[,;|\n\r]+/).map(function(x){ return (x || '').trim(); }).filter(Boolean);
+
+        // Si no se pudo partir, deja tal cual.
+        return parts.length ? parts : [s];
+    }
+
+    function expandByGroup(list) {
+        var out = [];
+        (list || []).forEach(function(u) {
+            var groups = splitGroups(u.group || '');
+            groups.forEach(function(g) {
+                var c = $.extend({}, u);
+                c.group = g; // asigna un solo grupo por fila
+                out.push(c);
+            });
+        });
+        return out;
+    }
+
+    function progressLabel(p) {
+        var n = Number(p);
+        if (isNaN(n)) n = 0;
+        return n.toFixed(1) + '%';
+    }
+
+    function renderSegmentTables(segdata) {
+        segdata = segdata || {active:[], inactive:[], never:[]};
+
+        // Expandimos filas por grupo para tabla + export (una fila por grupo)
+        var A = expandByGroup(segdata.active || []);
+        var I = expandByGroup(segdata.inactive || []);
+        var N = expandByGroup(segdata.never || []);
+
+        currentCourseUsersSeg = { active: A, inactive: I, never: N };
+
+        $('#mai-seg-count-active').text(A.length);
+        $('#mai-seg-count-inactive').text(I.length);
+        $('#mai-seg-count-never').text(N.length);
+
+        // Activos (orden solicitado)
+        var $tbA = $('#mai-program-detail-table-active tbody').empty();
+        A.forEach(function(u){
+            var $tr = $('<tr>');
+            $tr.append($('<td>').text(u.fullname || ''));
+            $tr.append($('<td>').text(u.email || ''));
+            $tr.append($('<td>').text(u.group || ''));
+            $tr.append($('<td>').text(u.cohort || ''));
+            $tr.append($('<td class="mai-col-center">').text(u.enrolment || ''));
+            $tr.append($('<td class="mai-col-center">').text(u.activitiescompleted || 0));
+            $tr.append($('<td class="mai-col-center">').text(progressLabel(u.progress)));
+            $tr.append($('<td class="mai-col-center">').text(u.lastaccess || ''));
+            $tr.append($('<td class="mai-col-center">').text(u.sessionminutes || 0));
+            $tr.append($('<td class="mai-col-center">').text(u.clicks || 0));
+            $tbA.append($tr);
+        });
+
+        // Inactivos (orden solicitado)
+        var $tbI = $('#mai-program-detail-table-inactive tbody').empty();
+        I.forEach(function(u){
+            var $tr = $('<tr>');
+            $tr.append($('<td>').text(u.fullname || ''));
+            $tr.append($('<td>').text(u.email || ''));
+            $tr.append($('<td>').text(u.group || ''));
+            $tr.append($('<td>').text(u.cohort || ''));
+            $tr.append($('<td class="mai-col-center">').text(u.enrolment || ''));
+            $tr.append($('<td class="mai-col-center">').text(u.activitiescompleted || 0));
+            $tr.append($('<td class="mai-col-center">').text(progressLabel(u.progress)));
+            $tr.append($('<td class="mai-col-center">').text(u.lastaccess || ''));
+            $tr.append($('<td class="mai-col-center">').text(u.sessionminutes || 0));
+            $tr.append($('<td class="mai-col-center">').text(u.clicks || 0));
+            $tbI.append($tr);
+        });
+
+        // Nunca (mismo orden solicitado; campos faltantes en 0/vacío)
+        var $tbN = $('#mai-program-detail-table-never tbody').empty();
+        N.forEach(function(u){
+            var $tr = $('<tr>');
+            $tr.append($('<td>').text(u.fullname || ''));
+            $tr.append($('<td>').text(u.email || ''));
+            $tr.append($('<td>').text(u.group || ''));
+            $tr.append($('<td>').text(u.cohort || ''));
+            $tr.append($('<td class="mai-col-center">').text(u.enrolment || ''));
+            $tbN.append($tr);
+        });
+
+        setSegment('active');
+    }
+
+    function applyCourseDetailSearch() {
+        var term = ($('#mai-program-detail-search').val() || '').toLowerCase().trim();
+        var $wrap = (currentSeg === 'active') ? $('#mai-seg-wrap-active')
+                 : (currentSeg === 'inactive') ? $('#mai-seg-wrap-inactive')
+                 : $('#mai-seg-wrap-never');
+
+        $wrap.find('tbody tr').each(function() {
+            if (!term) { $(this).show(); return; }
+            var text = $(this).text().toLowerCase();
+            $(this).toggle(text.indexOf(term) !== -1);
+        });
+    }
+
+    $('#mai-program-detail-search').on('input', applyCourseDetailSearch);
+
+    function loadCourseDetail(courseid, coursename) {
+        var dates = getDateFilters();
+        var rangeLabel = getRangeLabel(dates);
+
+        currentCourseDetail = { id: courseid, name: coursename, rangeLabel: rangeLabel };
+
+        var title = 'Usuarios del curso: ' + coursename + (rangeLabel ? (' – ' + rangeLabel) : '');
+        $('#mai-program-detail-title').text(title);
+
+        $('#mai-program-detail-loading').removeClass('mai-program-hidden');
+        $('#mai-program-detail-error').addClass('mai-program-hidden');
+
+        $('#mai-program-detail-search').val('');
+        $('#mai-program-detail-table-active tbody').empty();
+        $('#mai-program-detail-table-inactive tbody').empty();
+        $('#mai-program-detail-table-never tbody').empty();
+
+        $('#mai-seg-count-active').text('0');
+        $('#mai-seg-count-inactive').text('0');
+        $('#mai-seg-count-never').text('0');
+
+        openProgramDetailModal();
+
+        $.ajax({
+            method: 'GET',
+            url: ajaxUrl,
+            dataType: 'json',
+            data: {
+                action: 'coursedetail',
+                courseid: courseid,
+                startdate: dates.startdate,
+                enddate: dates.enddate,
+                sesskey: sesskey
+            }
+        }).done(function(res) {
+            $('#mai-program-detail-loading').addClass('mai-program-hidden');
+
+            if (!res || !res.success || !res.data) {
+                $('#mai-program-detail-error').removeClass('mai-program-hidden');
+                return;
+            }
+
+            renderSegmentTables(res.data);
+            applyCourseDetailSearch();
+        }).fail(function() {
+            $('#mai-program-detail-loading').addClass('mai-program-hidden');
+            $('#mai-program-detail-error').removeClass('mai-program-hidden');
+        });
+    }
+
+    $(document).on('click', '.mai-program-detail-btn', function() {
+        loadCourseDetail($(this).data('courseid'), $(this).data('coursename') || '');
+    });
+
+    // Export curso users (xlsx) -> 3 hojas (Activos, Inactivos, Nunca) con ORDEN solicitado
+    $('#mai-program-detail-export').on('click', function() {
+        var A = (currentCourseUsersSeg && currentCourseUsersSeg.active) ? currentCourseUsersSeg.active : [];
+        var I = (currentCourseUsersSeg && currentCourseUsersSeg.inactive) ? currentCourseUsersSeg.inactive : [];
+        var N = (currentCourseUsersSeg && currentCourseUsersSeg.never) ? currentCourseUsersSeg.never : [];
+
+        if ((!A.length && !I.length && !N.length)) { alert('No hay datos para exportar.'); return; }
+        if (typeof XLSX === 'undefined') { alert('No está disponible la librería XLSX.'); return; }
+
+        var curso = currentCourseDetail ? currentCourseDetail.name : 'N/A';
+        var rango = (currentCourseDetail && currentCourseDetail.rangeLabel) ? currentCourseDetail.rangeLabel : 'Sin filtro';
+
+        var wb = XLSX.utils.book_new();
+        var headersFull  = ['Nombre completo','Correo','Grupo','Cohorte','Fecha matrícula','Actividades completadas','Avance','Último acceso','Minutos','Clics'];
+var headersNever = ['Nombre completo','Correo','Grupo','Cohorte','Fecha matrícula'];
+
+function sheetBase() {
+    var ws = [];
+    ws.push(['Reporte de usuarios por curso']);
+    ws.push(['Curso', curso]);
+    ws.push(['Rango de fechas', rango]);
+    ws.push([]);
+    return ws;
+}
+
+function buildSheetRowsFull(list) {
+    var ws = sheetBase();
+    ws.push(headersFull);
+
+    (list || []).forEach(function(u){
+        ws.push([
+            u.fullname || '',
+            u.email || '',
+            u.group || '',
+            u.cohort || '',
+            u.enrolment || '',
+            u.activitiescompleted || 0,
+            progressLabel(u.progress),
+            u.lastaccess || '',
+            u.sessionminutes || 0,
+            u.clicks || 0
+        ]);
+    });
+
+    return ws;
+}
+
+function buildSheetRowsNever(list) {
+    var ws = sheetBase();
+    ws.push(headersNever);
+
+    (list || []).forEach(function(u){
+        ws.push([
+            u.fullname || '',
+            u.email || '',
+            u.group || '',
+            u.cohort || '',
+            u.enrolment || ''
+        ]);
+    });
+
+    return ws;
+}
+
+XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildSheetRowsFull(A)), 'Activos');
+XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildSheetRowsFull(I)), 'Inactivos');
+XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildSheetRowsNever(N)), 'Nunca ingresaron');
+
+
+        var wbout = XLSX.write(wb, {bookType:'xlsx', type:'array'});
+        var blob = new Blob([wbout], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+
+        var link = document.createElement('a');
+        var filename = 'usuarios_curso_' + (currentCourseDetail ? currentCourseDetail.id : 'detalle') + '.xlsx';
+
+        var url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    });
+
+    // Eventos selects: SIEMPRE carga data desde el último nivel seleccionado (1..3)
+    function resetLowerFrom(level) {
+        if (level <= 2) {
+            $('#mai-program-cat2')
+                .empty()
+                .append('<option value="0">Selecciona una opción...</option>')
+                .val('0')
+                .prop('disabled', true);
+        }
+        if (level <= 3) {
+            $('#mai-program-cat3')
+                .empty()
+                .append('<option value="0">Selecciona una opción...</option>')
+                .val('0')
+                .prop('disabled', true);
+        }
+    }
+
+    $('#mai-program-cat1').on('change', function() {
+        resetLowerFrom(2);
+        resetResults();
+
+        var c1 = $(this).val();
+        currentCategoryId = c1;
+
+        loadProgramData(currentCategoryId);
+        loadSubcategories(c1, '#mai-program-cat2', 'Selecciona una opción...');
+    });
+
+    $('#mai-program-cat2').on('change', function() {
+        resetLowerFrom(3);
+        resetResults();
+
+        currentCategoryId = getSelectedCategoryId();
+        loadProgramData(currentCategoryId);
+
+        loadSubcategories($(this).val(), '#mai-program-cat3', 'Selecciona una opción...');
+    });
+
+    $('#mai-program-cat3').on('change', function() {
+        resetResults();
+        currentCategoryId = getSelectedCategoryId();
+        loadProgramData(currentCategoryId);
+    });
+
+    $('#mai-program-search').on('input', applySearch);
+
+    // Export: usa el último nivel seleccionado
+    function doExport(format) {
+        currentCategoryId = getSelectedCategoryId();
+        if (!currentCategoryId || currentCategoryId === '0') {
+            alert('Primero selecciona una categoría.');
+            return;
+        }
+
+        var dates = getDateFilters();
+        var url = exportUrl
+            + '?format=' + encodeURIComponent(format)
+            + '&categoryid=' + encodeURIComponent(currentCategoryId)
+            + '&sesskey=' + encodeURIComponent(sesskey);
+
+        if (dates.startdate) url += '&startdate=' + encodeURIComponent(dates.startdate);
+        if (dates.enddate)   url += '&enddate='   + encodeURIComponent(dates.enddate);
+
+        window.location.href = url;
+    }
+
+    $('#mai-program-export-excel').on('click', function(){ doExport('excel'); });
+    $('#mai-program-export-csv').on('click', function(){ doExport('csv'); });
+    $('#mai-program-export-pdf').on('click', function(){ doExport('pdf'); });
+
+    // Apply/clear dates
+    $('#mai-program-apply-dates').on('click', function() {
+        currentCategoryId = getSelectedCategoryId();
+        if (currentCategoryId && currentCategoryId !== '0') loadProgramData(currentCategoryId);
+        else alert('Primero selecciona una categoría.');
+    });
+
+    $('#mai-program-clear-dates').on('click', function() {
+        $('#mai-program-startdate').val('');
+        $('#mai-program-enddate').val('');
+        currentCategoryId = getSelectedCategoryId();
+        if (currentCategoryId && currentCategoryId !== '0') loadProgramData(currentCategoryId);
+    });
+
+    // Init
+    loadTopCategories();
+
+});
+{{/js}}
